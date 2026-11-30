@@ -1,13 +1,14 @@
 from ..database import Base
 from sqlalchemy.orm import mapped_column
 from sqlalchemy import Integer, Text, DateTime, String, ForeignKey, UniqueConstraint
-from datetime import datetime, timezone
+from datetime import datetime, timezone,timedelta
 
 def utc_now_native():
     return datetime.now(timezone.utc).replace(tzinfo=None)
-
+def utc_now_1day():
+    return datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(days=1)
 class Auth(Base):
-    __tablename__ = "auth"
+    __tablename__ = "auth_sessions"
     
     id = mapped_column(
         Integer,
@@ -36,5 +37,5 @@ class Auth(Base):
     expires_at = mapped_column(
             DateTime(timezone=False),
             nullable=False,
-            default=utc_now_native
+            default=utc_now_1day
     )
