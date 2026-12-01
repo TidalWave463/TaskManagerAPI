@@ -1,16 +1,21 @@
 from pwdlib import PasswordHash
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 from ..users.models import User
 from .models import Auth
-from .schemas import Authentication
+from .schemas import Authentication, CheckUser
 import secrets
-from fastapi import Response
-password_hash = PasswordHash.recommended()
+from typing import Generator
+from ..database import engine
 
+password_hash = PasswordHash.recommended()
 
 class NoUserDetected(Exception):
     pass
+
+def get_db() -> Generator[Session, None, None]:
+  with Session(engine) as session:
+    yield session
 
 def get_password_hash(password: str) -> str:
     return password_hash.hash(password)
@@ -46,4 +51,6 @@ def check_user_password(user_data: Authentication, db: Session) -> Auth:
     db.refresh(login_user)
 
     return login_user
+
+
 

@@ -1,8 +1,7 @@
 from pydantic import (
     BaseModel,
     ConfigDict,
-    Field,
-    field_validator
+    Field
 )
 from datetime import datetime
 from .models import utc_now_native
@@ -36,3 +35,15 @@ class RegistrResponse(BaseModel):
     created_at: datetime
     
     model_config = ConfigDict(from_attributes=True)
+
+
+
+class UpdateUsername(BaseModel):
+    model_config = ConfigDict(
+            extra="forbid",
+            str_strip_whitespace=True
+        )
+    username: str = Field(
+    
+            min_length=1
+        )

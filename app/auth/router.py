@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
-from typing import Generator
 from .schemas import Authentication, AuthenticationResponse
-from ..database import engine
+from .service import get_db
 from . import service
 
 authRouter = APIRouter(
@@ -10,9 +9,6 @@ authRouter = APIRouter(
     tags=["users"]
 )
 
-def get_db() -> Generator[Session, None, None]:
-  with Session(engine) as session:
-    yield session
 
 @authRouter.post("/login", response_model=AuthenticationResponse)
 def auth_user(response: Response, user_data: Authentication, db: Session = Depends(get_db)):
@@ -36,3 +32,5 @@ def auth_user(response: Response, user_data: Authentication, db: Session = Depen
 def logout(response: Response):
     response.delete_cookie(key="session_token")
     return {"status": "Successful logout"}
+
+
