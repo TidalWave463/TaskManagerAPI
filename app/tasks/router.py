@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from .models import Task
 from sqlalchemy.orm import Session
 from ..users.service import get_db
@@ -13,9 +13,12 @@ tasksRouter = APIRouter(
     tags=["tasks"]
 )
 
-@tasksRouter.get("/tasks/", response_model=TaskResponse)
+@tasksRouter.get("/tasks/{task_id}", response_model=TaskResponse)
 def get_task(task_id, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return db.get(Task, task_id)
+    task = db.get(Task, task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Задача не найдена")
+    return task, {"task_id": task_id}
 
 @tasksRouter.get("/tasks", response_model=list[TaskResponse])
 def get_all_tasks(db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
