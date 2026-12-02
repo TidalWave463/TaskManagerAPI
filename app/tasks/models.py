@@ -40,10 +40,14 @@ class Task(Base):
 
     priority = mapped_column(
             String(10),
-            nullable=False,
             default="Medium"
     )
-    
+
+    due_date=mapped_column(
+        DateTime(timezone=False),
+        default=None
+    )
+
     created_at = mapped_column(
         DateTime(timezone=False),
         nullable=False,

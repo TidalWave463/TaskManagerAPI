@@ -1,13 +1,34 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from .models import Task
+from sqlalchemy.orm import Session
+from ..users.service import get_db
+from .schemas import TaskResponse
+from .service import get_tasks,create_task,update_task,delete_task
+from ..users.service import get_current_user
+from ..users.models import User
+from .schemas import TaskCreate, TaskUpdate
 
 tasksRouter = APIRouter(
-    prefix="/tasks",
+    prefix="/api",
     tags=["tasks"]
 )
 
-@tasksRouter.get("/")
-def delet_me():
-    return {
-        "200"
-    }
+@tasksRouter.get("/tasks/", response_model=TaskResponse)
+def get_task(task_id, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return db.get(Task, task_id)
+
+@tasksRouter.get("/tasks", response_model=list[TaskResponse])
+def get_all_tasks(db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+    return get_tasks(db=db, current_user=current_user)
+
+@tasksRouter.post("/tasks", response_model=TaskResponse)
+def create_new_task(task: TaskCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return create_task(db=db, task=task, current_user=current_user)
+
+@tasksRouter.patch("/tasks", response_model=TaskResponse)
+def update_old_task(task: TaskUpdate, task_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return update_task(db=db, task_id = task_id, task_data=task, current_user=current_user)
+
+@tasksRouter.delete("/tasks")
+def delete_old_task(task_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return delete_task(db=db, task_id = task_id, current_user=current_user)

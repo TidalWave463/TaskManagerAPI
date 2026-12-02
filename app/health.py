@@ -1,11 +1,11 @@
 from fastapi import APIRouter
 
 healthRouter = APIRouter(
-    prefix="/health",
+    prefix="/api",
     tags=["Health"]
 )
 
-@healthRouter.get("/")
+@healthRouter.get("/health")
 def get_health():
     return {
         "200"

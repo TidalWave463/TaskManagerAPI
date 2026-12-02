@@ -8,6 +8,7 @@ import secrets
 from typing import Generator
 from ..database import engine
 
+
 password_hash = PasswordHash.recommended()
 
 class NoUserDetected(Exception):

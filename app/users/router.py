@@ -9,7 +9,7 @@ from .service import get_current_user
 from .service import get_db
 
 usersRouter = APIRouter(
-    prefix="/users",
+    prefix="/api",
     tags=["users"]
 )
 
@@ -17,7 +17,7 @@ def get_db() -> Generator[Session, None, None]:
   with Session(engine) as session:
     yield session
 
-@usersRouter.post("/register", response_model=RegistrResponse)
+@usersRouter.post("/users/register", response_model=RegistrResponse)
 def register_new_user(user_data: Registr, db: Session = Depends(get_db)):
     try:
        return service.new_user(db=db, user_data=user_data)
@@ -25,11 +25,11 @@ def register_new_user(user_data: Registr, db: Session = Depends(get_db)):
        raise HTTPException(status_code=409, detail="Пользователь уже существует")
 
 
-@usersRouter.get("/me")
+@usersRouter.get("/users/me")
 def get_my_profile(current_user = Depends(get_current_user)):
     return current_user
 
-@usersRouter.patch("/me")
+@usersRouter.patch("/users/me")
 def update_username(user_data: UpdateUsername, current_user = Depends(get_current_user), db = Depends(get_db)):
    existing = db.query(User).filter(User.username == user_data.username).first()
    if existing and existing.id != current_user.id:
