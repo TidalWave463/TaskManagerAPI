@@ -3,8 +3,8 @@
 Представляет собой серверное приложение менеджера управления задачами. 
 
 Файловая структура
-
-```task-manager-api/
+```
+task-manager-api/
 ├── app/
 │   ├── __init__.py
 │   ├── main.py
@@ -31,8 +31,8 @@
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
-└── taskbox.db ```
-
+└── taskbox.db 
+```
 ## Install
 
 
