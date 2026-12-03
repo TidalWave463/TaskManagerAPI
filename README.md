@@ -71,4 +71,4 @@ Tasks - Хранит файлы отвечающие за создание, из
 
 ## License
 
-MIT © Richard McRichface
+ASV © Amongus sussy vent
