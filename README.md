@@ -4,7 +4,7 @@
 
 Файловая структура
 
-task-manager-api/
+```task-manager-api/
 ├── app/
 │   ├── __init__.py
 │   ├── main.py
@@ -31,12 +31,12 @@ task-manager-api/
 ├── requirements.txt
 ├── README.md
 ├── .gitignore
-└── taskbox.db 
+└── taskbox.db ```
 
 ## Install
 
-```
-```
+
+
 
 ## Usage
 
