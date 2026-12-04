@@ -4,9 +4,33 @@ from .models import Task
 from .schemas import TaskCreate, TaskUpdate
 from fastapi import HTTPException
 
-def get_tasks(db: Session, current_user: int):
-    
-    stmt = select(Task).where(current_user.id == Task.user_id).order_by(Task.id)    
+def get_tasks(db: Session, 
+              current_user: int,
+              status:str | None = None,
+                  priority:str | None = None,
+                  limit:int = 10,
+                  search:str | None = None,
+                  offset:int = 0, 
+                  ):
+    stmt = select(Task).where(current_user.id == Task.user_id)
+
+    if status:
+        stmt = stmt.where(Task.status.ilike(priority))
+
+    if priority:
+        stmt = stmt.where(Task.priority.ilike(priority))
+
+    if limit:
+        stmt = stmt.limit(limit)
+
+    if offset:
+        stmt = stmt.offset(offset)
+
+    if search:
+        stmt = stmt.where(Task.title.ilike(f"%{search}%"))
+
+    stmt = stmt.order_by(Task.id)
+
     return list(db.scalars(stmt).all())
     
 def get_task(db: Session, task_id, current_user: int):
@@ -50,7 +74,7 @@ def update_task(db: Session, task_id: int, task_data: TaskUpdate, current_user:i
     
     return db_task
 
-def delete_task(db: Session, task_id, current_user:int):
+def delete_task(db: Session, task_id, current_user: int, status, ):
     db_task = get_task(db, task_id, current_user)
 
     if db_task is None:
@@ -63,4 +87,5 @@ def delete_task(db: Session, task_id, current_user:int):
         db.rollback()
         raise Exception
 
-    return HTTPException(status_code=200, detail="Задача удалена")
+
+    

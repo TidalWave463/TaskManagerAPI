@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from .models import Task
 from sqlalchemy.orm import Session
 from ..users.service import get_db
@@ -21,7 +21,11 @@ def get_task(task_id, current_user: User = Depends(get_current_user), db: Sessio
     return task, {"task_id": task_id}
 
 @tasksRouter.get("/tasks", response_model=list[TaskResponse])
-def get_all_tasks(db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+def get_all_tasks(status:str | None = None,
+                  priority:str | None = None,
+                  limit:str | None = None,
+                  search:str | None = None,
+                  offset:str | None = None, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     return get_tasks(db=db, current_user=current_user)
 
 @tasksRouter.post("/tasks", response_model=TaskResponse)
@@ -32,6 +36,6 @@ def create_new_task(task: TaskCreate, db: Session = Depends(get_db), current_use
 def update_old_task(task: TaskUpdate, task_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return update_task(db=db, task_id = task_id, task_data=task, current_user=current_user)
 
-@tasksRouter.delete("/tasks")
+@tasksRouter.delete("/tasks", status_code=status.HTTP_204_NO_CONTENT)
 def delete_old_task(task_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return delete_task(db=db, task_id = task_id, current_user=current_user)
