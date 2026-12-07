@@ -4,32 +4,31 @@ from .models import Task
 from .schemas import TaskCreate, TaskUpdate
 from fastapi import HTTPException
 
-def get_tasks(db: Session, 
-              current_user: int,
-              status:str | None = None,
-                  priority:str | None = None,
-                  limit:int = 10,
-                  search:str | None = None,
-                  offset:int = 0, 
-                  ):
-    stmt = select(Task).where(current_user.id == Task.user_id)
-
+def get_tasks(
+    db: Session,
+    current_user: User,
+    status: str | None = None,
+    priority: str | None = None,
+    search: str | None = None,
+    limit: int = 10,
+    offset: int = 0,
+) -> list[Task]:
+    stmt = select(Task).where(Task.user_id == current_user.id)
     if status:
-        stmt = stmt.where(Task.status.ilike(priority))
-
+        stmt = stmt.where(Task.status.ilike(status))
     if priority:
         stmt = stmt.where(Task.priority.ilike(priority))
-
-    if limit:
-        stmt = stmt.limit(limit)
-
-    if offset:
-        stmt = stmt.offset(offset)
-
     if search:
-        stmt = stmt.where(Task.title.ilike(f"%{search}%"))
-
+        pattern = f"%{search}%"
+        stmt = stmt.where(
+            or_(
+                Task.title.ilike(pattern),
+                Task.description.ilike(pattern),
+            )
+        )
+      
     stmt = stmt.order_by(Task.id)
+    stmt = stmt.offset(offset).limit(limit)
 
     return list(db.scalars(stmt).all())
     
