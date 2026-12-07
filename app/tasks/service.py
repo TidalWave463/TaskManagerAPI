@@ -10,7 +10,7 @@ def get_tasks(
     status: str | None = None,
     priority: str | None = None,
     search: str | None = None,
-    limit: int = 10,
+    limit: int = 20,
     offset: int = 0,
 ) -> list[Task]:
     stmt = select(Task).where(Task.user_id == current_user.id)
