@@ -51,7 +51,7 @@ def check_user_password(user_data: Authentication, db: Session) -> Auth:
     db.commit()
     db.refresh(login_user)
 
-    return login_user
+    return login_user, token
 
 
 
