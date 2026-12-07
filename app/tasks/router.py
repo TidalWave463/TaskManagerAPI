@@ -32,10 +32,12 @@ def get_all_tasks(status:str | None = None,
 def create_new_task(task: TaskCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return create_task(db=db, task=task, current_user=current_user)
 
-@tasksRouter.patch("/tasks", response_model=TaskResponse)
+@tasksRouter.patch("/tasks/{task_id}", response_model=TaskResponse)
 def update_old_task(task: TaskUpdate, task_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return update_task(db=db, task_id = task_id, task_data=task, current_user=current_user)
-
-@tasksRouter.delete("/tasks", status_code=status.HTTP_204_NO_CONTENT)
+    task_update = update_task(db=db, task_id = task_id, task_data=task, current_user=current_user)
+    return task_update, {"task_id": task_id}
+    
+@tasksRouter.delete("/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_old_task(task_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return delete_task(db=db, task_id = task_id, current_user=current_user)
+    task_delete = delete_task(db=db, task_id = task_id, current_user=current_user)
+    return task_delete, {"task_id": task_id}
