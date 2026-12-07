@@ -17,7 +17,7 @@ def get_db() -> Generator[Session, None, None]:
   with Session(engine) as session:
     yield session
 
-@usersRouter.post("/users/register", response_model=RegistrResponse)
+@usersRouter.post("/users/register", response_model=RegistrResponse, status_code=201)
 def register_new_user(user_data: Registr, db: Session = Depends(get_db)):
     try:
        return service.new_user(db=db, user_data=user_data)
