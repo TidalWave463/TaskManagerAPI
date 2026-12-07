@@ -7,6 +7,4 @@ healthRouter = APIRouter(
 
 @healthRouter.get("/health")
 def get_health():
-    return {
-        "200"
-    }
+    return {"status": "ok"}
