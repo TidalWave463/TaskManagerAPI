@@ -32,7 +32,7 @@ def new_user(user_data: Registr, db:Session):
    db.commit()
    db.refresh(new_user)
    
-   return new_user
+   return new_user.model_dump(exclude={"password"}
 
 
 class NoUserDetected(Exception):
