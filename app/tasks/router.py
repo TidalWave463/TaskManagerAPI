@@ -23,9 +23,9 @@ def get_task(task_id, current_user: User = Depends(get_current_user), db: Sessio
 @tasksRouter.get("/tasks", response_model=list[TaskResponse])
 def get_all_tasks(status:str | None = None,
                   priority:str | None = None,
-                  limit:str | None = None,
+                  limit:int = 20,
                   search:str | None = None,
-                  offset:str | None = None, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+                  offset:int = 0, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
     return get_tasks(db=db, current_user=current_user)
 
 @tasksRouter.post("/tasks", response_model=TaskResponse)
