@@ -16,7 +16,7 @@ tasksRouter = APIRouter(
 @tasksRouter.get("/tasks/{task_id}", response_model=TaskResponse)
 def get_task(task_id, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     task = db.get(Task, task_id)
-    if task is None:
+    if task is None or task.user_id != current_user.id::
         raise HTTPException(status_code=404, detail="Задача не найдена")
     return task, {"task_id": task_id}
 
